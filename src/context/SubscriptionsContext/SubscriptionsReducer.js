@@ -1,6 +1,7 @@
 import {
     SUBSCRIPTIONS_ACTIVE,
     SUBSCRIPTIONS_PASTDUE,
+    SUBSCRIPTIONS_DUE_FOR_RENEWAL,
     SUBSCRIPTIONS_ERROR,
 } from "../../types";
 
@@ -28,6 +29,18 @@ export default (state, action) => {
                 loading: false,
             };
 
+            case SUBSCRIPTIONS_DUE_FOR_RENEWAL:
+            return {
+                ...state,
+                subscriptionsDueForRenewal: action.payload.subscriptions,
+                paginationDueForRenewal: {
+                    totalItems: action.payload.totalItems,
+                    totalPages: action.payload.totalPages,
+                    currentPage: action.payload.currentPage,
+                    perPage: action.payload.perPage,
+                },
+                loading: false,
+            };
 
         case SUBSCRIPTIONS_ERROR:
             return {

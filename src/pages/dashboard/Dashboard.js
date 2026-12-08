@@ -29,6 +29,7 @@ const ROWS_PER_PAGE = 15;
 const STATUS = [
   { label: "Activa", color: "#28a745", bg: "#EAFCDD", icon: <CheckCircleOutlineIcon /> },
   { label: "Vencida", color: "#dc3545", bg: "#FEF4F6", icon: <ErrorOutlineIcon /> },
+  { label: "Próximas a Vencer", color: "#FF5C95", bg: "#FDF5FD", icon: <InboxOutlinedIcon /> },
 ];
 
 const headCellSx = {
@@ -49,15 +50,19 @@ export default function Dashboard() {
     subscriptionsActive,
     subscriptionsPastDue,
     paginationActive,
+    subscriptionsDueForRenewal,
     paginationPastDue,
     getSubscriptionsActive,
     getSubscriptionsPastDue,
+    getSubscriptionsDueForRenewal,
+    paginationDueForRenewal,
     loading,
   } = useContext(SubscriptionsContext);
 
   const [activeTab, setActiveTab] = useState(0);
   const [pageActive, setPageActive] = useState(0);
   const [pagePastDue, setPagePastDue] = useState(0);
+  const [pageDueForRenewal, setPageDueForRenewal] = useState(0);
 
   useEffect(() => {
     getSubscriptionsActive(pageActive + 1);
@@ -67,16 +72,80 @@ export default function Dashboard() {
     getSubscriptionsPastDue(pagePastDue + 1);
   }, [pagePastDue]);
 
+  useEffect(() => {
+    getSubscriptionsDueForRenewal(pageDueForRenewal + 1);
+  }, [pageDueForRenewal]);
+
+
   const isActiveTab = activeTab === 0;
+  const isPastDueTab = activeTab === 1;
+  const isDueForRenewalTab = activeTab === 2;
   const status = STATUS[activeTab];
-  const subscriptions = (isActiveTab ? subscriptionsActive : subscriptionsPastDue) || [];
-  const pagination = isActiveTab ? paginationActive : paginationPastDue;
-  const page = isActiveTab ? pageActive : pagePastDue;
+  const subscriptions = isActiveTab
+    ? subscriptionsActive || []
+    : isPastDueTab
+      ? subscriptionsPastDue || []
+      : subscriptionsDueForRenewal || [];
+
+  const pagination = isActiveTab
+    ? paginationActive
+    : isPastDueTab
+      ? paginationPastDue
+      : paginationDueForRenewal;
+
+  const page = isActiveTab
+    ? pageActive
+    : isPastDueTab
+      ? pagePastDue
+      : pageDueForRenewal;
+
+  // const page = isActiveTab ? pageActive : pagePastDue;
+  // const pagination = isActiveTab ? paginationActive : paginationPastDue;
+  // const page = isActiveTab ? pageActive : pagePastDue;
 
   const tabs = [
-    { label: "Activas", total: paginationActive?.totalItems || 0, color: "#28a745" },
-    { label: "Vencidas", total: paginationPastDue?.totalItems || 0, color: "#dc3545" },
+    {
+      label: "Activas",
+      total: paginationActive?.totalItems || 0,
+      color: "#28a745",
+    },
+    {
+      label: "Vencidas",
+      total: paginationPastDue?.totalItems || 0,
+      color: "#dc3545",
+    },
+    {
+      label: "Próximas a Vencer",
+      total: paginationDueForRenewal?.totalItems || 0,
+      color: "#FF5C95",
+    },
   ];
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    // Extraer año, mes y día directamente, sin conversiones de zona horaria.
+    const match = String(date).match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+    if (match) {
+      const [, year, month, day] = match;
+      return `${day}/${month}/${year}`;
+    }
+
+    // Manejar otros formatos de fecha.
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "-";
+    }
+
+    return parsedDate.toLocaleDateString("es-MX", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "America/Mexico_City",
+    });
+  };
 
   return (
     <Paper
@@ -146,11 +215,39 @@ export default function Dashboard() {
             <TableRow>
               <TableCell sx={headCellSx}>ID</TableCell>
               <TableCell sx={headCellSx}>Cliente</TableCell>
-              <TableCell sx={{ ...headCellSx, display: { xs: "none", sm: "table-cell" } }}>Email</TableCell>
+
+              <TableCell
+                sx={{
+                  ...headCellSx,
+                  display: { xs: "none", sm: "table-cell" },
+                }}
+              >
+                Email
+              </TableCell>
+
               {!isActiveTab && (
-                <TableCell sx={headCellSx}>Teléfono</TableCell>
+                <TableCell sx={headCellSx}>
+                  Teléfono
+                </TableCell>
               )}
-              <TableCell sx={headCellSx} align="right">Estado</TableCell>
+
+              {isPastDueTab && (
+                <TableCell sx={headCellSx} align="right">
+                  Fecha
+                </TableCell>
+              )}
+
+              {isDueForRenewalTab && (
+                <TableCell sx={headCellSx} align="right">
+                  Fecha a vencer
+                </TableCell>
+              )}
+
+              {isActiveTab && (
+                <TableCell sx={headCellSx} align="right">
+                  Estado
+                </TableCell>
+              )}
             </TableRow>
           </TableHead>
 
@@ -203,12 +300,44 @@ export default function Dashboard() {
                   )}
 
                   <TableCell align="right">
-                    <Chip
-                      size="small"
-                      icon={React.cloneElement(status.icon, { sx: { fontSize: 16, color: `${status.color} !important` } })}
-                      label={status.label}
-                      sx={{ color: status.color, bgcolor: status.bg, border: `1px solid ${status.color}`, fontWeight: 700 }}
-                    />
+                    {isActiveTab && (
+                      <Chip
+                        size="small"
+                        icon={React.cloneElement(status.icon, {
+                          sx: {
+                            fontSize: 16,
+                            color: `${status.color} !important`,
+                          },
+                        })}
+                        label={status.label}
+                        sx={{
+                          color: status.color,
+                          bgcolor: status.bg,
+                          border: `1px solid ${status.color}`,
+                          fontWeight: 700,
+                        }}
+                      />
+                    )}
+
+                    {isPastDueTab && (
+                      <Typography
+                        variant="body2"
+                        fontWeight={600}
+                        color="error"
+                      >
+                        {formatDate(subscription.updatedAt)}
+                      </Typography>
+                    )}
+
+                    {isDueForRenewalTab && (
+                      <Typography
+                        variant="body2"
+                        fontWeight={600}
+                        color="#FF5C95"
+                      >
+                        {formatDate(subscription.will_cancel_at)}
+                      </Typography>
+                    )}
                   </TableCell>
                 </TableRow>
               ))
@@ -223,11 +352,15 @@ export default function Dashboard() {
         page={page}
         rowsPerPage={ROWS_PER_PAGE}
         rowsPerPageOptions={[]}
-        onPageChange={(_, newPage) =>
-          isActiveTab
-            ? setPageActive(newPage)
-            : setPagePastDue(newPage)
-        }
+        onPageChange={(_, newPage) => {
+          if (isActiveTab) {
+            setPageActive(newPage);
+          } else if (isPastDueTab) {
+            setPagePastDue(newPage);
+          } else {
+            setPageDueForRenewal(newPage);
+          }
+        }}
         labelDisplayedRows={({ from, to, count }) =>
           `${from}–${to} de ${count}`
         }

@@ -7,6 +7,7 @@ import clienteAxios from "../../config/Axios";
 import {
     SUBSCRIPTIONS_ACTIVE,
     SUBSCRIPTIONS_PASTDUE,
+    SUBSCRIPTIONS_DUE_FOR_RENEWAL,
     SUBSCRIPTIONS_ERROR
 } from "../../types";
 
@@ -14,8 +15,10 @@ const SubscriptionsState = (props) => {
     const initialState = {
         subscriptionsActive: [],
         subscriptionsPastDue: [],
+        subscriptionsDueForRenewal: [],
         paginationActive: {},
         paginationPastDue: {},
+        paginationDueForRenewal: {},
         loading: true,
         error: null,
     };
@@ -61,6 +64,26 @@ const SubscriptionsState = (props) => {
         }
     };
 
+    const getSubscriptionsDueForRenewal = async (page) => {
+        try {
+            const res = await MethodGet(
+                `subscriptions/next-cancel?limit=15&page=${page}`
+            );
+            dispatch({
+                type: SUBSCRIPTIONS_DUE_FOR_RENEWAL,
+                payload: res.data,
+            });
+
+        } catch (error) {
+            dispatch({
+                type: SUBSCRIPTIONS_ERROR,
+                payload:
+                    error.response?.data?.message ||
+                    "Error al cargar suscripciones próximas a vencer",
+            });
+        }
+    };
+
 
     return (
         <SubscriptionsContext.Provider
@@ -69,10 +92,13 @@ const SubscriptionsState = (props) => {
                 subscriptionsPastDue: state.subscriptionsPastDue,
                 paginationActive: state.paginationActive,
                 paginationPastDue: state.paginationPastDue,
+                subscriptionsDueForRenewal: state.subscriptionsDueForRenewal,
+                paginationDueForRenewal: state.paginationDueForRenewal,
                 loading: state.loading,
                 error: state.error,
                 getSubscriptionsActive,
                 getSubscriptionsPastDue,
+                getSubscriptionsDueForRenewal,
             }}
         >
             {props.children}
