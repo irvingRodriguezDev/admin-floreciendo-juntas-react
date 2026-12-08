@@ -90,8 +90,8 @@ export const useRaffle = ({
                 title: '🎯 Información',
                 text:
                     prizes.length === 0
-                        ? 'No hay premios disponibles. Crea un premio para comenzar el sorteo.'
-                        : 'No hay suficientes participantes o premios para realizar el sorteo.',
+                        ? 'No hay premios disponibles. Crea un premio para comenzar la dinamica.'
+                        : 'No hay suficientes participantes o premios para realizar la dinamica.',
                 icon: 'info',
                 confirmButtonText: 'Entendido',
                 confirmButtonColor: '#FF69B4'
@@ -110,7 +110,7 @@ export const useRaffle = ({
         setSpinning(true);
 
         try {
-            const response = await MethodGet('/admin/run-raffle-personalize');
+            const response = await MethodGet('/admin/run-raffle');
 
             if (response?.message?.includes('no quedan usuarios disponibles')) {
                 runningRef.current = false;
@@ -182,7 +182,7 @@ export const useRaffle = ({
                 }
             );
         } catch (error) {
-            console.error('❌ Error en el sorteo:', error);
+            console.error('❌ Error en la dinamica:', error);
             runningRef.current = false;
             setSpinning(false);
 

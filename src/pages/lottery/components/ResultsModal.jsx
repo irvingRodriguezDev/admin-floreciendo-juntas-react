@@ -177,7 +177,7 @@ const ResultsModal = ({ winner, selectedPrize, raffleResult, onClose }) => {
                             icon={<WarningAmberIcon fontSize="inherit" />}
                             sx={{ mt: 0.5, p: 0, bgcolor: 'transparent', '& .MuiAlert-message': { py: 0 } }}
                         >
-                            Ya no está disponible para futuros sorteos
+                            Ya no está disponible para futuras dinamicas
                         </Alert>
                     </InfoRow>
                 </Stack>
@@ -185,7 +185,7 @@ const ResultsModal = ({ winner, selectedPrize, raffleResult, onClose }) => {
 
             <DialogActions sx={{ px: 3, pb: 3, pt: 0 }}>
                 <Button onClick={onClose} variant="contained" size="large" fullWidth sx={{ py: 1.5, fontWeight: 700 }}>
-                    🌸 Realizar nuevo sorteo
+                    🌸 Realizar de nuevo
                 </Button>
             </DialogActions>
         </Dialog>

@@ -84,7 +84,7 @@ const WinnersTable = ({
                 <Typography sx={{ fontSize: '4rem', opacity: 0.5, mb: 2 }}>🏆</Typography>
                 <Typography>No hay ganadores para el mes seleccionado</Typography>
                 <Typography variant="body2" sx={{ mt: 1 }}>
-                    Selecciona otro mes o realiza nuevos sorteos
+                    Selecciona otro mes o realiza nuevas dinamicas
                 </Typography>
             </Box>
         ) : (
@@ -107,10 +107,10 @@ const WinnersTable = ({
                                         <Chip
                                             size="small"
                                             label={`${w.position}°`}
-                                            sx={{
-                                                fontWeight: 700,
-                                                ...(positionStyles[w.position] || { bgcolor: 'grey.200' })
-                                            }}
+                                            // sx={{
+                                            //     fontWeight: 700,
+                                            //     ...(positionStyles[w.position] || { bgcolor: 'grey.200' })
+                                            // }}
                                         />
                                     </TableCell>
                                     <TableCell>

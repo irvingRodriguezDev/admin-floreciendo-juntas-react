@@ -98,7 +98,7 @@ const Lottery = () => {
         stopAnimation
     } = useWheelAnimation(prizes, setCurrentWinners, setHistoricalWinners, getCurrentMonth);
 
-    /* ------------------------------- Sorteo ------------------------------- */
+    /* ------------------------------- Dinamica ------------------------------- */
     const { runRaffle } = useRaffle({
         participants,
         currentWinners,
@@ -296,7 +296,7 @@ const Lottery = () => {
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary">
                                             {isCurrentTab
-                                                ? 'Personas disponibles para el sorteo'
+                                                ? 'Personas disponibles para la dinamica'
                                                 : 'Consulta los resultados históricos'}
                                         </Typography>
                                     </Box>
@@ -413,9 +413,9 @@ const Lottery = () => {
                                         <Typography component="h2" variant="h6" fontWeight={800}>
                                             Gira la Flor
                                         </Typography>
-                                        <Typography variant="body2" color="text.secondary">
+                                        {/* <Typography variant="body2" color="text.secondary">
                                             Elige un ganador al azar
-                                        </Typography>
+                                        </Typography> */}
                                     </Box>
                                 </Stack>
 
@@ -503,7 +503,7 @@ const Lottery = () => {
                                         border: '1px solid rgba(255,105,180,0.14)'
                                     }}
                                 >
-                                    Crea un premio para activar la rueda y comenzar el sorteo.
+                                    Crea un premio.
                                 </Alert>
                             ) : (
                                 <Stack spacing={1.5} alignItems="center" textAlign="center">
