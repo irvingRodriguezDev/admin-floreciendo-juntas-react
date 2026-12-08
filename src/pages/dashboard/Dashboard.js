@@ -147,6 +147,9 @@ export default function Dashboard() {
               <TableCell sx={headCellSx}>ID</TableCell>
               <TableCell sx={headCellSx}>Cliente</TableCell>
               <TableCell sx={{ ...headCellSx, display: { xs: "none", sm: "table-cell" } }}>Email</TableCell>
+              {!isActiveTab && (
+                <TableCell sx={headCellSx}>Teléfono</TableCell>
+              )}
               <TableCell sx={headCellSx} align="right">Estado</TableCell>
             </TableRow>
           </TableHead>
@@ -192,6 +195,12 @@ export default function Dashboard() {
                   <TableCell sx={{ display: { xs: "none", sm: "table-cell" }, color: "text.secondary" }}>
                     {subscription.User?.email || "-"}
                   </TableCell>
+
+                  {!isActiveTab && (
+                    <TableCell sx={{ color: "text.secondary" }}>
+                      {subscription.User?.phone || "-"}
+                    </TableCell>
+                  )}
 
                   <TableCell align="right">
                     <Chip
