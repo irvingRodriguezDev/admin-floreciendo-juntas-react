@@ -270,6 +270,10 @@ const CourseAdd = ({ onCancel }) => {
       errors.push('Debes subir el certificado del curso.');
     }
 
+    if (form.coverImage === null && !previews.cover) {
+      errors.push('Debes subir la imagen de portada del curso.');
+    }
+
     // Mostrar errores de validación
     if (errors.length > 0) {
       return Swal.fire({
